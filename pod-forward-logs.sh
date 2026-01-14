@@ -174,10 +174,13 @@ else
      elif .level == 20 or .level == 10 or .level == "debug" or .level == "trace" then $CYAN
      else $WHITE end) as $color
   | (if .req.method then " \(.req.method) \(.req.url // "")" else "" end) as $req
+  | (if (.context? | type) == "object" and .context.operation
+     then " \(.context.operation) \(.context.path // "")"
+     else "" end) as $ctx
   | (if (.err? | type) == "object" and (.err.config.method? or .err.code?)
      then " | ERR: \(.err.config.method // "") \(.err.config.url // "") [\(.err.code // ""):\(.err.status // "")]"
      else "" end) as $err
-  | "\($color)[\(.time // "-")] \(.level // "-"): \(.msg // "")\($req)\($err)\($RESET)"
+  | "\($color)[\(.time // "-")] \(.level // "-"): \(.msg // "")\($req)\($ctx)\($err)\($RESET)"
 '
     else
         echo -e "${YELLOW}jq no encontrado, mostrando log completo${NC}"
